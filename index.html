@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Orbit — Organizador de Estudos</title>
+
+  <!-- Configurações PWA -->
+  <meta name="theme-color" content="#7062d9">
+  <meta name="description" content="Organize suas tarefas, anotações e estudos com o Orbit.">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo">orbit<span>.</span></div>
+    <p class="side-label">MENU PRINCIPAL</p>
+
+    <nav>
+      <button class="nav-item active" data-page="inicio">
+        <span>⌂</span> Início
+      </button>
+      <button class="nav-item" data-page="tarefas">
+        <span>▤</span> Minhas tarefas
+      </button>
+      <button class="nav-item" data-page="anotacoes">
+        <span>▧</span> Anotações
+      </button>
+      <button class="nav-item" data-page="agenda">
+        <span>▦</span> Agenda
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="mini-card">
+        <span>✦</span>
+        <strong>Seu espaço de estudos</strong>
+        <small>Um passo de cada vez.</small>
+      </div>
+      <p class="side-footer">ORBIT STUDY • 2026</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+  <div>
+    <span class="breadcrumb">ESPAÇO DE ESTUDOS /</span>
+    <strong id="pageTitle">Início</strong>
+  </div>
+
+  <div class="top-right">
+    <span class="today" id="today"></span>
+
+    <button id="themeToggle" class="theme-toggle" type="button">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Modo escuro</span>
+    </button>
+
+    <button id="installButton" class="install-btn" hidden>
+      ↓ Instalar aplicativo
+    </button>
+
+    <div class="avatar">O</div>
+  </div>
+</header>
+
+    <!-- INÍCIO -->
+     
+    <section class="page active" id="page-inicio">
+      <div class="welcome">
+        <div>
+          <span class="eyebrow">SEU ORGANIZADOR PESSOAL</span>
+          <h1>Vamos organizar<br>seus estudos?</h1>
+          <p>Planeje suas atividades, acompanhe seus prazos e mantenha tudo em um só lugar.</p>
+          <button class="primary-btn" onclick="abrirTarefa()">＋ Nova tarefa</button>
+        </div>
+        <div class="welcome-art">✦</div>
+      </div>
+
+      <div class="stats">
+        <article class="stat-card">
+          <div class="stat-icon purple">▤</div>
+          <span>Total de tarefas</span>
+          <strong id="statTotal">0</strong>
+          <small>Atividades cadastradas</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon orange">◷</div>
+          <span>Pendentes</span>
+          <strong id="statPending">0</strong>
+          <small>Aguardando conclusão</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <span>Concluídas</span>
+          <strong id="statDone">0</strong>
+          <small>Atividades finalizadas</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue">▧</div>
+          <span>Anotações</span>
+          <strong id="statNotes">0</strong>
+          <small>Materiais registrados</small>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Próximas tarefas</h2>
+              <p>O que você precisa fazer</p>
+            </div>
+            <button class="text-btn" onclick="irPara('tarefas')">Ver todas →</button>
+          </div>
+          <div id="homeTasks" class="home-task-list"></div>
+        </div>
+
+        <div class="panel progress-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Seu progresso</h2>
+              <p>Acompanhe sua organização</p>
+            </div>
+          </div>
+          <div class="progress-number" id="progressNumber">0%</div>
+          <div class="progress-track">
+            <div id="progressBar"></div>
+          </div>
+          <p class="progress-caption" id="progressCaption">Cadastre tarefas para acompanhar seu progresso.</p>
+          <div class="tip">
+            <span>✦</span>
+            <div>
+              <strong>Dica de organização</strong>
+              <p>Divida trabalhos grandes em pequenas etapas para facilitar seus estudos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAREFAS -->
+    <section class="page" id="page-tarefas">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">ORGANIZAÇÃO</span>
+          <h1>Minhas tarefas</h1>
+          <p>Controle suas atividades, provas e datas de entrega.</p>
+        </div>
+        <button class="primary-btn" onclick="abrirTarefa()">＋ Nova tarefa</button>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-toolbar">
+          <input id="searchTasks" class="search" placeholder="⌕  Buscar tarefa ou matéria...">
+          <select id="filterStatus">
+            <option value="Todas">Todas as situações</option>
+            <option value="Pendente">Pendentes</option>
+            <option value="Em andamento">Em andamento</option>
+            <option value="Concluída">Concluídas</option>
+          </select>
+          <select id="filterType">
+            <option value="Todos">Todos os tipos</option>
+            <option>Atividade</option>
+            <option>Trabalho</option>
+            <option>Prova</option>
+            <option>Leitura</option>
+            <option>Outro</option>
+          </select>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ATIVIDADE</th>
+                <th>MATÉRIA</th>
+                <th>TIPO</th>
+                <th>ENTREGA</th>
+                <th>PRIORIDADE</th>
+                <th>SITUAÇÃO</th>
+                <th>AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody id="taskTable"></tbody>
+          </table>
+        </div>
+        <div class="table-bottom" id="taskCount">0 tarefas</div>
+      </div>
+    </section>
+
+    <!-- ANOTAÇÕES -->
+    <section class="page" id="page-anotacoes">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">SEU MATERIAL</span>
+          <h1>Minhas anotações</h1>
+          <p>Guarde ideias, conteúdos de aula e materiais importantes.</p>
+        </div>
+        <button class="primary-btn" onclick="abrirNota()">＋ Nova anotação</button>
+      </div>
+
+      <div class="notes-toolbar">
+        <input id="searchNotes" class="search" placeholder="⌕  Procurar anotação...">
+      </div>
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="page" id="page-agenda">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">PLANEJAMENTO</span>
+          <h1>Minha agenda</h1>
+          <p>Visualize seus compromissos por data.</p>
+        </div>
+        <button class="primary-btn" onclick="abrirTarefa()">＋ Nova tarefa</button>
+      </div>
+
+      <div class="panel agenda-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Calendário de atividades</h2>
+            <p>Selecione um dia para consultar suas tarefas.</p>
+          </div>
+          <input type="date" id="agendaDate">
+        </div>
+        <div id="agendaList"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL DE TAREFA -->
+<div class="modal hidden" id="taskModal">
+  <div class="modal-box">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">ORGANIZAÇÃO</span>
+        <h2 id="taskModalTitle">Nova tarefa</h2>
+      </div>
+      <button class="close-btn" onclick="fecharModal('taskModal')">×</button>
+    </div>
+
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+
+      <label>Nome da atividade</label>
+      <input id="taskName" required placeholder="Ex.: Trabalho de Geografia">
+
+      <label>Matéria</label>
+      <input id="taskSubject" placeholder="Ex.: Geografia">
+
+      <div class="form-row">
+        <div>
+          <label>Tipo</label>
+          <select id="taskType">
+            <option>Atividade</option>
+            <option>Trabalho</option>
+            <option>Prova</option>
+            <option>Leitura</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div>
+          <label>Prioridade</label>
+          <select id="taskPriority">
+            <option>Baixa</option>
+            <option selected>Média</option>
+            <option>Alta</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Data de entrega</label>
+          <input type="date" id="taskDate" required>
+        </div>
+        <div>
+          <label>Horário</label>
+          <input type="time" id="taskTime">
+        </div>
+      </div>
+
+      <label>Situação</label>
+      <select id="taskSituation">
+        <option>Pendente</option>
+        <option>Em andamento</option>
+        <option>Concluída</option>
+      </select>
+
+      <label>Descrição (opcional)</label>
+      <textarea id="taskDescription" placeholder="Detalhes da atividade..."></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="fecharModal('taskModal')">Cancelar</button>
+        <button type="submit" class="primary-btn">Salvar tarefa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DE ANOTAÇÃO -->
+<div class="modal hidden" id="noteModal">
+  <div class="modal-box">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">SEU MATERIAL</span>
+        <h2 id="noteModalTitle">Nova anotação</h2>
+      </div>
+      <button class="close-btn" onclick="fecharModal('noteModal')">×</button>
+    </div>
+
+    <form id="noteForm">
+      <input type="hidden" id="noteId">
+
+      <label>Título</label>
+      <input id="noteTitle" required placeholder="Título da anotação">
+
+      <label>Matéria</label>
+      <input id="noteSubject" placeholder="Ex.: Estatística">
+
+      <label>Conteúdo</label>
+      <textarea id="noteContent" class="large-textarea" required placeholder="Escreva suas anotações aqui..."></textarea>
+
+      <label>Imagem (opcional)</label>
+      <input type="file" id="noteImage" accept="image/*">
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="fecharModal('noteModal')">Cancelar</button>
+        <button type="submit" class="primary-btn">Salvar anotação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script src="pwa.js"></script>
+
+</body>
+</html>
